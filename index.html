@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice Generator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #1a3a4f;
+      --accent: #c8960c;
+      --light-bg: #f7f4ef;
+      --border: #d9cfc0;
+      --text: #2c2c2c;
+      --muted: #6e6e6e;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--light-bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3, .brand {
+      font-family: 'Playfair Display', serif;
+    }
+
+    /* ── Sidebar Form ── */
+    .form-panel {
+      background: #fff;
+      border-right: 1px solid var(--border);
+      min-height: 100vh;
+      padding: 2rem 1.5rem;
+      overflow-y: auto;
+    }
+
+    .form-panel h2 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: .5rem;
+    }
+
+    .form-label { font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--muted); text-transform: uppercase; }
+    .form-control, .form-select {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: .9rem;
+      padding: .45rem .75rem;
+      background: #fdfcfa;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,150,12,.15);
+    }
+
+    .section-title {
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 1.4rem 0 .6rem;
+    }
+
+    .btn-add-row {
+      font-size: .82rem;
+      color: var(--primary);
+      border: 1px dashed var(--primary);
+      background: transparent;
+      border-radius: 6px;
+      padding: .3rem .9rem;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .btn-add-row:hover { background: var(--primary); color: #fff; }
+
+    .btn-remove {
+      background: none;
+      border: none;
+      color: #c0392b;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    /* ── Preview Panel ── */
+    .preview-panel {
+      padding: 2rem 1rem;
+      background: var(--light-bg);
+    }
+
+    .action-bar {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-custom {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: .55rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary-custom:hover { background: #122839; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: .55rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-accent:hover { background: #a87c0a; }
+
+    /* ── Invoice Card ── */
+    #invoice-preview {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      max-width: 780px;
+      margin: 0 auto;
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+
+    .inv-header {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .company-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .company-tagline {
+      font-size: .82rem;
+      color: var(--muted);
+      margin-top: .15rem;
+    }
+
+    .invoice-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: right;
+    }
+
+    .meta-table td { font-size: .85rem; padding: .12rem .5rem .12rem 0; }
+    .meta-label { color: var(--muted); font-weight: 600; width: 90px; }
+
+    .address-box {
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .9rem 1.1rem;
+      font-size: .87rem;
+    }
+    .address-box .label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: .3rem; }
+
+    .inv-table { width: 100%; border-collapse: collapse; margin-top: 1.2rem; }
+    .inv-table thead tr { background: var(--primary); color: #fff; }
+    .inv-table thead th { padding: .65rem .9rem; font-size: .8rem; font-weight: 600; letter-spacing: .03em; }
+    .inv-table tbody tr { border-bottom: 1px solid #ede8df; }
+    .inv-table tbody tr:last-child { border-bottom: none; }
+    .inv-table tbody td { padding: .6rem .9rem; font-size: .87rem; }
+    .inv-table tbody tr:hover { background: #faf8f5; }
+
+    .totals-section { margin-top: 1.5rem; }
+    .totals-row { display: flex; justify-content: space-between; font-size: .88rem; padding: .28rem 0; color: var(--muted); }
+    .totals-row.grand { font-size: 1.05rem; font-weight: 700; color: var(--primary); border-top: 2px solid var(--primary); padding-top: .5rem; margin-top: .3rem; }
+
+    .gst-badge { display: inline-block; background: #eef4f0; color: #2d6a4f; font-size: .72rem; font-weight: 600; border-radius: 4px; padding: .15rem .5rem; margin-bottom: .3rem; }
+
+    .inv-footer {
+      margin-top: 2.5rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .signature-box { text-align: right; }
+    .signature-line { border-top: 1px solid #333; width: 140px; margin: 2.5rem 0 .3rem auto; }
+
+    /* ── Print / PDF ── */
+    @media print {
+      body { background: #fff !important; }
+      .form-panel, .action-bar, .preview-panel > *:not(#invoice-preview) { display: none !important; }
+      .preview-panel { padding: 0 !important; background: #fff !important; }
+      #invoice-preview {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 1.5cm 1.8cm !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      @page { size: A4; margin: 0; }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .form-panel { min-height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container-fluid p-0">
+  <div class="row g-0">
+
+    <!-- ══ LEFT: Form ══ -->
+    <div class="col-lg-4 form-panel">
+      <h2>Invoice Builder</h2>
+
+      <!-- Invoice Details -->
+      <div class="section-title">Invoice Details</div>
+      <div class="row g-2 mb-2">
+        <div class="col">
+          <label class="form-label">Bill No.</label>
+          <input class="form-control" id="billNo" value="117" oninput="updatePreview()"/>
+        </div>
+        <div class="col">
+          <label class="form-label">Date</label>
+          <input class="form-control" type="date" id="billDate" oninput="updatePreview()"/>
+        </div>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Period / Description</label>
+        <input class="form-control" id="billPeriod" value="Cold mineral water 01/03/2026 to 31/03/2026" oninput="updatePreview()"/>
+      </div>
+
+      <!-- Buyer Info -->
+      <div class="section-title">Bill To</div>
+      <div class="mb-2">
+        <label class="form-label">Side / Project Name</label>
+        <input class="form-control" id="buyerSide" value="PALASIO" oninput="updatePreview()"/>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Company / Person Name</label>
+        <input class="form-control" id="buyerName" value="SHC PROJECTS PRIVATE LIMITED" oninput="updatePreview()"/>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Address</label>
+        <textarea class="form-control" id="buyerAddress" rows="2" oninput="updatePreview()">Westport Building, Flat No: 1701 to 1704, Nr Sankalp Square 3, Thaltej, Ahmedabad - 380050</textarea>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Buyer GST No.</label>
+        <input class="form-control" id="buyerGST" value="24ABLCS4295G1Z0" oninput="updatePreview()"/>
+      </div>
+
+      <!-- Items -->
+      <div class="section-title">Items</div>
+      <div id="items-container"></div>
+      <button class="btn-add-row mt-2" onclick="addItem()">+ Add Item</button>
+
+      <!-- Tax Settings -->
+      <div class="section-title">Tax Settings</div>
+      <div class="mb-2">
+        <label class="form-label">Tax Type</label>
+        <select class="form-select" id="taxType" onchange="updatePreview()">
+          <option value="cgst_sgst">CGST + SGST (Intra-State 18%)</option>
+          <option value="igst">IGST (Inter-State 18%)</option>
+          <option value="none">No Tax</option>
+        </select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label">Tax Rate (%)</label>
+        <input class="form-control" type="number" id="taxRate" value="18" min="0" max="28" oninput="updatePreview()"/>
+      </div>
+
+    </div>
+
+    <!-- ══ RIGHT: Preview ══ -->
+    <div class="col-lg-8 preview-panel">
+      <div class="action-bar">
+        <button class="btn-primary-custom" onclick="window.print()">🖨 Print</button>
+        <button class="btn-accent" onclick="downloadPDF()">⬇ Download PDF</button>
+      </div>
+
+      <!-- INVOICE PREVIEW -->
+      <div id="invoice-preview">
+
+        <!-- Header -->
+        <div class="inv-header row align-items-start">
+          <div class="col-7">
+            <div class="company-name">KHODAL ENTERPRISE</div>
+            <div class="company-tagline">Packaged Drinking Water</div>
+            <div style="font-size:.8rem;margin-top:.4rem;">G/51, Ground Floor, Paradise Plaza, Opp D.J School, Kadi</div>
+            <div style="font-size:.8rem;">M: 9924681509</div>
+            <div class="gst-badge mt-1">GST: 24FFCPP4718C1Z0</div>
+          </div>
+          <div class="col-5 text-end">
+            <div class="invoice-title">INVOICE</div>
+            <table class="meta-table ms-auto">
+              <tr>
+                <td class="meta-label">Bill No.</td>
+                <td id="p-billNo">117</td>
+              </tr>
+              <tr>
+                <td class="meta-label">Date</td>
+                <td id="p-billDate">31-03-2026</td>
+              </tr>
+              <tr>
+                <td class="meta-label">Period</td>
+                <td id="p-billPeriod" style="font-size:.78rem;max-width:160px;"></td>
+              </tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bill To -->
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <div class="address-box">
+              <div class="label">Bill To</div>
+              <div style="font-weight:600;font-size:.92rem;" id="p-buyerName">SHC PROJECTS PRIVATE LIMITED</div>
+              <div id="p-buyerAddress" style="color:var(--muted);margin-top:.2rem;"></div>
+              <div class="gst-badge mt-1" id="p-buyerGST">GST: 24ABLCS4295G1Z0</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="address-box" style="height:100%;">
+              <div class="label">Project / Site</div>
+              <div style="font-weight:700;font-size:1.05rem;color:var(--primary);" id="p-buyerSide">PALASIO</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="inv-table">
+          <thead>
+            <tr>
+              <th style="width:42px;">Sr.</th>
+              <th>Description</th>
+              <th class="text-end" style="width:70px;">Qty</th>
+              <th class="text-end" style="width:80px;">Rate (₹)</th>
+              <th class="text-end" style="width:90px;">Amount (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="p-items">
+            <tr>
+              <td>1</td>
+              <td>Cold Mineral Water</td>
+              <td class="text-end">385</td>
+              <td class="text-end">30.00</td>
+              <td class="text-end">11,550.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="row">
+          <div class="col-sm-6"></div>
+          <div class="col-sm-6 totals-section" id="p-totals"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="inv-footer">
+          <div>
+            <div style="font-style:italic;">Thank you for your business!</div>
+            <div style="margin-top:.3rem;">This is a computer-generated invoice.</div>
+          </div>
+          <div class="signature-box">
+            <div class="signature-line"></div>
+            <div style="font-weight:600;color:var(--primary);">KHODAL ENTERPRISE</div>
+            <div style="font-size:.78rem;">Proprietor</div>
+          </div>
+        </div>
+
+      </div><!-- /invoice-preview -->
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+<script>
+  /* ── Initial items ── */
+  let items = [{ desc: 'Cold Mineral Water', qty: 385, rate: 30 }];
+
+  function formatNum(n) {
+    return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(d) {
+    if (!d) return '';
+    const [y, m, day] = d.split('-');
+    return `${day}-${m}-${y}`;
+  }
+
+  /* ── Render item rows in form ── */
+  function renderItemForm() {
+    const c = document.getElementById('items-container');
+    c.innerHTML = '';
+    items.forEach((item, i) => {
+      c.innerHTML += `
+        <div class="border rounded p-2 mb-2 bg-light" style="font-size:.85rem;">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span style="font-weight:600;">Item ${i+1}</span>
+            <button class="btn-remove" onclick="removeItem(${i})">✕</button>
+          </div>
+          <div class="mb-1">
+            <label class="form-label">Description</label>
+            <input class="form-control form-control-sm" value="${item.desc}" oninput="updateItem(${i},'desc',this.value)"/>
+          </div>
+          <div class="row g-1">
+            <div class="col">
+              <label class="form-label">Qty</label>
+              <input class="form-control form-control-sm" type="number" value="${item.qty}" oninput="updateItem(${i},'qty',this.value)"/>
+            </div>
+            <div class="col">
+              <label class="form-label">Rate (₹)</label>
+              <input class="form-control form-control-sm" type="number" value="${item.rate}" oninput="updateItem(${i},'rate',this.value)"/>
+            </div>
+          </div>
+        </div>`;
+    });
+    updatePreview();
+  }
+
+  function addItem() {
+    items.push({ desc: '', qty: 1, rate: 0 });
+    renderItemForm();
+  }
+
+  function removeItem(i) {
+    items.splice(i, 1);
+    renderItemForm();
+  }
+
+  function updateItem(i, field, val) {
+    items[i][field] = field === 'desc' ? val : parseFloat(val) || 0;
+    updatePreview();
+  }
+
+  /* ── Main preview updater ── */
+  function updatePreview() {
+    const g = id => document.getElementById(id);
+
+    // Invoice meta
+    g('p-billNo').textContent   = g('billNo').value;
+    g('p-billDate').textContent = formatDate(g('billDate').value) || g('billDate').value;
+    g('p-billPeriod').textContent = g('billPeriod').value;
+
+    // Buyer
+    g('p-buyerName').textContent    = g('buyerName').value;
+    g('p-buyerAddress').textContent = g('buyerAddress').value;
+    g('p-buyerGST').textContent     = 'GST: ' + g('buyerGST').value;
+    g('p-buyerSide').textContent    = g('buyerSide').value;
+
+    // Items
+    const tbody = g('p-items');
+    tbody.innerHTML = '';
+    let subtotal = 0;
+    items.forEach((item, i) => {
+      const amt = (item.qty || 0) * (item.rate || 0);
+      subtotal += amt;
+      tbody.innerHTML += `
+        <tr>
+          <td>${i+1}</td>
+          <td>${item.desc || '-'}</td>
+          <td class="text-end">${item.qty}</td>
+          <td class="text-end">₹${formatNum(item.rate)}</td>
+          <td class="text-end">₹${formatNum(amt)}</td>
+        </tr>`;
+    });
+
+    // Taxes & Totals
+    const taxType = g('taxType').value;
+    const taxRate = parseFloat(g('taxRate').value) || 0;
+    const half = taxRate / 2;
+    let taxAmt = subtotal * taxRate / 100;
+    let grandRaw = subtotal + taxAmt;
+    let rounded = Math.round(grandRaw);
+    let roundOff = rounded - grandRaw;
+
+    let totalsHTML = `
+      <div class="totals-row"><span>Net Amount</span><span>₹${formatNum(subtotal)}</span></div>`;
+
+    if (taxType === 'cgst_sgst') {
+      totalsHTML += `
+        <div class="totals-row"><span>CGST @ ${half}%</span><span>₹${formatNum(subtotal * half / 100)}</span></div>
+        <div class="totals-row"><span>SGST @ ${half}%</span><span>₹${formatNum(subtotal * half / 100)}</span></div>`;
+    } else if (taxType === 'igst') {
+      totalsHTML += `
+        <div class="totals-row"><span>IGST @ ${taxRate}%</span><span>₹${formatNum(taxAmt)}</span></div>`;
+    }
+
+    if (taxType !== 'none') {
+      totalsHTML += `<div class="totals-row"><span>Total Tax</span><span>₹${formatNum(taxAmt)}</span></div>`;
+    }
+
+    if (Math.abs(roundOff) > 0.001) {
+      totalsHTML += `<div class="totals-row"><span>Rounding Off</span><span>${roundOff >= 0 ? '+' : ''}${formatNum(roundOff)}</span></div>`;
+    }
+
+    totalsHTML += `<div class="totals-row grand"><span>Total Amount</span><span>₹${formatNum(rounded)}</span></div>`;
+    g('p-totals').innerHTML = totalsHTML;
+  }
+
+  /* ── PDF Download ── */
+  function downloadPDF() {
+    const el = document.getElementById('invoice-preview');
+    const billNo = document.getElementById('billNo').value || 'invoice';
+    const opt = {
+      margin:       [10, 10, 10, 10],
+      filename:     `Invoice_${billNo}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(el).save();
+  }
+
+  /* ── Init ── */
+  document.getElementById('billDate').value = new Date().toISOString().split('T')[0];
+  renderItemForm();
+</script>
+</body>
+</html>
